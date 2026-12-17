@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Escáner - Mi Negocio POS</title>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #101827;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    .contenedor {
+      max-width: 480px;
+      margin: auto;
+    }
+
+    h2 { margin-top: 15px; }
+
+    p { color: #bdc7d8; }
+
+    #lector {
+      width: 100%;
+      margin: 20px auto;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #202c3e;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin: 8px 0;
+      border: 0;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #iniciar {
+      background: #16a34a;
+      color: white;
+    }
+
+    #detener {
+      background: #dc2626;
+      color: white;
+    }
+
+    #cambiar {
+      background: #334155;
+      color: white;
+    }
+
+    #estado {
+      margin: 15px 0;
+      padding: 12px;
+      background: #202c3e;
+      border-radius: 10px;
+      overflow-wrap: anywhere;
+    }
+
+    #codigo {
+      color: #4ade80;
+      font-size: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="contenedor">
+
+    <h2>📷 Mi Negocio POS</h2>
+    <p>Escáner de códigos de barras en vivo</p>
+
+    <div id="lector"></div>
+
+    <div id="estado">
+      Esperando para iniciar la cámara...
+    </div>
+
+    <div id="codigo"></div>
+
+    <button id="iniciar" onclick="iniciarScanner()">
+      Abrir cámara
+    </button>
+
+    <button id="cambiar" onclick="cambiarCamara()">
+      Cambiar cámara
+    </button>
+
+    <button id="detener" onclick="detenerScanner()">
+      Detener escáner
+    </button>
+
+  </div>
+
+  <script>
+    let scanner = null;
+    let camaras = [];
+    let indiceCamara = 0;
+    let activo = false;
+    let procesando = false;
+
+    const estado = document.getElementById("estado");
+    const codigoElemento = document.getElementById("codigo");
+
+    function mostrarEstado(mensaje) {
+      estado.textContent = mensaje;
+    }
+
+    async function obtenerCamaras() {
+      camaras = await Html5Qrcode.getCameras();
+
+      if (!camaras.length) {
+        throw new Error("No se encontraron cámaras.");
+      }
+
+      const trasera = camaras.findIndex(c =>
+        /back|rear|environment|trasera|posterior/i.test(c.label)
+      );
+
+      indiceCamara = trasera >= 0 ? trasera : 0;
+    }
+
+    async function iniciarScanner() {
+      if (activo) return;
+
+      try {
+        if (!window.isSecureContext) {
+          throw new Error("La página necesita conexión HTTPS.");
+        }
+
+        if (!navigator.mediaDevices ||
+            !navigator.mediaDevices.getUserMedia) {
+          throw new Error("Chrome no permite acceder a la cámara.");
+        }
+
+        if (typeof Html5Qrcode === "undefined") {
+          throw new Error("No se pudo cargar la biblioteca del escáner.");
+        }
+
+        mostrarEstado("Solicitando acceso a la cámara...");
+
+        if (!camaras.length) {
+          await obtenerCamaras();
+        }
+
+        if (!scanner) {
+          scanner = new Html5Qrcode("lector");
+        }
+
+        await scanner.start(
+          { deviceId: { exact: camaras[indiceCamara].id } },
+          {
+            fps: 12,
+            qrbox: { width: 260, height: 130 },
+            aspectRatio: 1.5
+          },
+          codigoLeido,
+          () => {}
+        );
+
+        activo = true;
+        mostrarEstado("Cámara activa. Enfoca el código de barras.");
+
+      } catch (error) {
+        activo = false;
+        mostrarEstado(
+          "Error: " + (error.message || error.name || error)
+        );
+      }
+    }
+
+    async function codigoLeido(codigo) {
+      if (procesando) return;
+
+      procesando = true;
+      codigoElemento.textContent = "Código: " + codigo;
+      mostrarEstado("¡Código detectado! Enviando a Mi Negocio POS...");
+
+      try {
+        await detenerScanner();
+
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage({
+            tipo: "MI_NEGOCIO_CODIGO",
+            codigo: codigo
+          }, "*");
+
+          mostrarEstado("Código enviado correctamente.");
+
+          setTimeout(() => window.close(), 700);
+
+        } else {
+          mostrarEstado(
+            "No se encontró la aplicación que abrió el escáner."
+          );
+          procesando = false;
+        }
+
+      } catch (error) {
+        mostrarEstado("No se pudo enviar el código: " + error.message);
+        procesando = false;
+      }
+    }
+
+    async function detenerScanner() {
+      if (scanner && activo) {
+        try {
+          await scanner.stop();
+        } catch (error) {
+          console.log(error);
+        }
+      }
+
+      activo = false;
+    }
+
+    async function cambiarCamara() {
+      try {
+        if (!camaras.length) {
+          await obtenerCamaras();
+        }
+
+        if (camaras.length < 2) {
+          mostrarEstado("Solo se encontró una cámara.");
+          return;
+        }
+
+        const estabaActivo = activo;
+
+        if (estabaActivo) {
+          await detenerScanner();
+        }
+
+        indiceCamara = (indiceCamara + 1) % camaras.length;
+
+        mostrarEstado(
+          "Cámara seleccionada: " + camaras[indiceCamara].label
+        );
+
+        if (estabaActivo) {
+          await iniciarScanner();
+        }
+
+      } catch (error) {
+        mostrarEstado("Error al cambiar cámara: " + error.message);
+      }
+    }
+
+    window.addEventListener("beforeunload", () => {
+      if (scanner && activo) {
+        scanner.stop().catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
