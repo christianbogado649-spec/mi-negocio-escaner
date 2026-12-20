@@ -1,271 +1,457 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+  <base target="_top">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Escáner - Mi Negocio POS</title>
+  <title>Alejandra Boutique</title>
 
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
   <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #101827;
-      color: white;
-      font-family: Arial, sans-serif;
-      text-align: center;
-    }
-
-    .contenedor {
-      max-width: 480px;
-      margin: auto;
-    }
-
-    h2 { margin-top: 15px; }
-
-    p { color: #bdc7d8; }
-
-    #lector {
-      width: 100%;
-      margin: 20px auto;
-      overflow: hidden;
-      border-radius: 14px;
-      background: #202c3e;
-    }
-
-    button {
-      width: 100%;
-      padding: 15px;
-      margin: 8px 0;
-      border: 0;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    #iniciar {
-      background: #16a34a;
-      color: white;
-    }
-
-    #detener {
-      background: #dc2626;
-      color: white;
-    }
-
-    #cambiar {
-      background: #334155;
-      color: white;
-    }
-
-    #estado {
-      margin: 15px 0;
-      padding: 12px;
-      background: #202c3e;
-      border-radius: 10px;
-      overflow-wrap: anywhere;
-    }
-
-    #codigo {
-      color: #4ade80;
-      font-size: 20px;
-      font-weight: bold;
-    }
+    :root{--bg:#f7f4f2;--card:#fff;--ink:#292525;--muted:#827a78;--line:#eee7e3;--accent:#9c6b70;--accent2:#ead9d8;--cream:#fbf2e8;--good:#e7f3e9;--bad:#fae8e6;--shadow:0 8px 26px rgba(67,42,42,.07)}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+    header{background:linear-gradient(120deg,#fff,#f2e6e4);padding:20px 18px 16px;border-bottom:1px solid var(--line)}
+    .head{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:15px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;letter-spacing:1px}
+    h1{font-size:19px;margin:0}.sub{color:var(--muted);font-size:12px}.rate{font-size:12px;background:#fff;border:1px solid var(--line);border-radius:30px;padding:8px 12px}
+    main{max-width:1100px;margin:18px auto;padding:0 14px 100px}.tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 14px}
+    .tab{border:0;background:#eee7e4;color:#655c5b;padding:10px 14px;border-radius:12px;white-space:nowrap;font-weight:650}.tab.active{background:var(--accent);color:#fff}
+    .page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:var(--shadow)}
+    .metric small{color:var(--muted);font-size:12px}.metric strong{display:block;font-size:24px;margin-top:7px;font-weight:750}.metric .bs{font-size:12px;color:var(--muted);margin-top:3px}
+    .section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 2px 10px}.section-title h2{font-size:16px;margin:0}
+    button{cursor:pointer}.primary{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:11px 15px;font-weight:700}.secondary{background:#f2e8e6;color:#6d4b50;border:0;border-radius:12px;padding:10px 13px;font-weight:650}.ghost{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 13px;color:var(--ink)}
+    .formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;color:var(--muted);font-weight:650}
+    input,select{width:100%;border:1px solid #e5dbd6;background:var(--cream);border-radius:11px;padding:12px;color:var(--ink);font:inherit;outline:none}input:focus,select:focus{border-color:var(--accent)}
+    .wide{grid-column:1/-1}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.hint{color:var(--muted);font-size:12px;margin:8px 0}
+    .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);font-size:13px}th{background:#faf6f4;color:#716765;font-size:11px;text-transform:uppercase;letter-spacing:.04em}tr:last-child td{border-bottom:0}
+    .pill{display:inline-block;border-radius:30px;padding:4px 8px;font-size:11px;font-weight:700;background:#f0ecea}.pill.ok{background:var(--good);color:#376843}.pill.low{background:var(--cream);color:#986b28}.pill.out{background:var(--bad);color:#a33f38}
+    .notice{padding:12px 14px;border-radius:12px;background:#f5eeeb;color:#6e5756;font-size:13px;margin-bottom:12px}.hidden{display:none!important}
+    #reader{max-width:460px;margin:12px auto;border-radius:14px;overflow:hidden}.scanrow{display:flex;gap:8px}.scanrow input{flex:1}
+    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#292525;color:#fff;padding:12px 17px;border-radius:12px;box-shadow:var(--shadow);z-index:10;max-width:90%;font-size:13px}
+    .empty{text-align:center;color:var(--muted);padding:24px}.footer-note{font-size:11px;color:var(--muted);text-align:center;margin-top:20px}
+    @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:20px}.head{align-items:flex-start}.rate{max-width:130px;text-align:center}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}}
   </style>
 </head>
 
 <body>
-  <div class="contenedor">
+<header><div class="head">
+  <div class="brand"><div class="logo">AB</div><div><h1 id="storeName">Alejandra Boutique</h1><div class="sub">Gestión de tienda · Inventario y caja</div></div></div>
+  <div class="rate" id="rateLabel">Tasa: —</div>
+</div></header>
 
-    <h2>📷 Mi Negocio POS</h2>
-    <p>Escáner de códigos de barras en vivo</p>
+<main>
+  <nav class="tabs">
+    <button class="tab active" data-page="home">Inicio</button>
+    <button class="tab" data-page="sale">Movimiento</button>
+    <button class="tab" data-page="inventory">Inventario</button>
+    <button class="tab" data-page="product">Nuevo producto</button>
+    <button class="tab" data-page="settings">Configuración</button>
+  </nav>
 
-    <div id="lector"></div>
-
-    <div id="estado">
-      Esperando para iniciar la cámara...
+  <section class="page active" id="home">
+    <div class="grid" id="metrics">
+      <div class="card metric"><small>Ventas de hoy</small><strong>—</strong></div>
+      <div class="card metric"><small>Compras de hoy</small><strong>—</strong></div>
+      <div class="card metric"><small>Gastos de hoy</small><strong>—</strong></div>
+      <div class="card metric"><small>Pagos de hoy</small><strong>—</strong></div>
     </div>
+    <div class="section-title"><h2>Movimientos recientes</h2><button class="secondary" onclick="loadAll()">Actualizar</button></div>
+    <div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Producto / detalle</th><th>Total USD</th><th>Método</th></tr></thead><tbody id="recentRows"></tbody></table></div>
+    <p class="footer-note">Los datos se consultan directamente desde tu archivo de Google Sheets.</p>
+  </section>
 
-    <div id="codigo"></div>
+  <section class="page" id="sale">
+    <div class="card">
+      <div class="section-title"><h2>Registrar movimiento</h2></div>
+      <div class="field"><label>Tipo de movimiento</label><select id="mType" onchange="movementTypeChanged()"><option>Vendí</option><option>Compré</option><option>Gasté</option><option>Pagué</option></select></div>
+      <div class="field" style="margin-top:12px"><label>Código de barras / SKU</label>
+        <div class="scanrow"><input id="mSku" placeholder="Escanea o escribe el código"><button class="secondary" onclick="startScanner()">Escanear</button></div>
+      </div>
+      <div id="reader" class="hidden"></div>
+      <div id="productInfo" class="notice hidden"></div>
+      <div class="formgrid" style="margin-top:12px">
+        <div class="field" id="qtyField"><label>Cantidad</label><input id="mQty" type="number" min="1" step="1" value="1"></div>
+        <div class="field" id="amountField"><label>Monto total USD (sin SKU o gasto/pago)</label><input id="mAmount" type="number" min="0" step="0.01" placeholder="0.00"></div>
+        <div class="field"><label>Método de pago</label><select id="mMethod"></select></div>
+        <div class="field"><label>Tasa USDT (Bs)</label><input id="mRate" type="number" min="0.01" step="0.01"></div>
+        <div class="field"><label>Referencia</label><input id="mReference" placeholder="Opcional"></div>
+        <div class="field"><label>Cliente / proveedor</label><input id="mContact" placeholder="Opcional"></div>
+        <div class="field wide" id="descField"><label>Descripción / ¿Qué fue?</label><input id="mDescription" placeholder="Ej. envío, bolsa, accesorio sin código"></div>
+      </div>
+      <p class="hint">Si escaneas un producto, el total se calcula con su precio de venta o costo registrado. Si no tiene código, puedes registrar el monto manualmente.</p>
+      <div class="actions"><button class="primary" onclick="saveMovement()">Guardar movimiento</button><button class="ghost" onclick="clearMovement()">Limpiar</button></div>
+    </div>
+  </section>
 
-    <button id="iniciar" onclick="iniciarScanner()">
-      Abrir cámara
-    </button>
+  <section class="page" id="inventory">
+    <div class="section-title"><h2>Inventario</h2><button class="secondary" onclick="loadInventory()">Actualizar</button></div>
+    <div class="card" style="margin-bottom:12px"><input id="invSearch" placeholder="Buscar por código, producto, categoría, talla o color" oninput="renderInventory()"></div>
+    <div class="tablewrap"><table><thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Talla</th><th>Color</th><th>Precio USD</th><th>Stock</th><th>Estado</th></tr></thead><tbody id="inventoryRows"></tbody></table></div>
+  </section>
 
-    <button id="cambiar" onclick="cambiarCamara()">
-      Cambiar cámara
-    </button>
+  <section class="page" id="product">
+    <div class="card">
+      <div class="section-title"><h2>Registrar producto</h2><button class="secondary" onclick="makeSku()">Generar AB</button></div>
+      <div class="notice">Puedes conservar el código de barras original de fábrica. Usa un código AB solo cuando el producto no tenga uno.</div>
+      <div class="formgrid">
+        <div class="field"><label>Código / SKU</label><input id="pSku" placeholder="Ej. 7501234567890 o AB-0001"></div>
+        <div class="field"><label>Nombre del producto</label><input id="pName" placeholder="Ej. Pantalón cargo"></div>
+        <div class="field"><label>Categoría</label><select id="pCategory"></select></div>
+        <div class="field"><label>Talla</label><input id="pSize" placeholder="Ej. S, M, 38, Única"></div>
+        <div class="field"><label>Color</label><input id="pColor" placeholder="Ej. Negro"></div>
+        <div class="field"><label>Costo USD</label><input id="pCost" type="number" min="0" step="0.01" placeholder="0.00"></div>
+        <div class="field"><label>Precio de venta USD</label><input id="pPrice" type="number" min="0" step="0.01" placeholder="0.00"></div>
+        <div class="field"><label>Stock inicial</label><input id="pStock" type="number" min="0" step="1" value="0"></div>
+        <div class="field"><label>Stock mínimo</label><input id="pMin" type="number" min="0" step="1" value="1"></div>
+      </div>
+      <div class="actions"><button class="primary" onclick="saveProduct()">Guardar producto</button><button class="ghost" onclick="clearProduct()">Limpiar</button></div>
+    </div>
+  </section>
 
-    <button id="detener" onclick="detenerScanner()">
-      Detener escáner
-    </button>
+  <section class="page" id="settings">
+    <div class="card">
+      <div class="section-title"><h2>Configuración</h2></div>
+      <div class="formgrid">
+        <div class="field"><label>Nombre de quien registra / cierra</label><input id="cfgUser" placeholder="Nombre"></div>
+        <div class="field"><label>Tasa USDT (Bs)</label><input id="cfgRate" type="number" min="0.01" step="0.01"></div>
+      </div>
+      <div class="actions"><button class="primary" onclick="saveSettings()">Guardar configuración</button><button class="ghost" onclick="openSheet()">Abrir hoja de cálculo</button></div>
+      <p class="hint">La tasa se guarda en CONFIG!C10. Los movimientos nuevos conservan la tasa usada al registrarse.</p>
+    </div>
+  </section>
+</main>
 
-  </div>
+<div id="toast" class="toast hidden"></div>
 
-  <script>
-    let scanner = null;
-    let camaras = [];
-    let indiceCamara = 0;
-    let activo = false;
-    let procesando = false;
+<script>
+let appData = {inventory:[], movements:[], methods:[], categories:[]};
+let activeScanner = null;
 
-    const estado = document.getElementById("estado");
-    const codigoElemento = document.getElementById("codigo");
+const $ = id => document.getElementById(id);
+const money = n => '$' + (Number(n)||0).toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const escapeHtml = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-    function mostrarEstado(mensaje) {
-      estado.textContent = mensaje;
+function callApi(name,arg){
+  return new Promise((resolve,reject)=>{
+    const r=google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(new Error(e.message||e)));
+    if(arg===undefined)r[name]();else r[name](arg);
+  });
+}
+
+function toast(msg){
+  $('toast').textContent=msg;
+  $('toast').classList.remove('hidden');
+  setTimeout(()=>$('toast').classList.add('hidden'),3200);
+}
+
+function showPage(page){
+  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===page));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
+  if(page==='inventory')renderInventory();
+}
+
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+
+async function loadAll(){
+  try{
+    const d=await callApi('apiBootstrap');
+    appData=d;
+    $('storeName').textContent=d.store;
+    $('rateLabel').textContent='1 USDT = Bs '+Number(d.rate).toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2});
+    $('mRate').value=d.rate;
+    $('cfgRate').value=d.rate;
+    $('cfgUser').value=d.user||'';
+    fillSelect('mMethod',d.methods);
+    fillSelect('pCategory',d.categories);
+    renderMetrics(d.dashboard);
+    renderRecent(d.movements);
+    renderInventory();
+  }catch(e){
+    toast('No se pudo cargar: '+e.message);
+  }
+}
+
+function fillSelect(id,items){
+  $(id).innerHTML=(items||[]).map(x=>`<option>${escapeHtml(x)}</option>`).join('');
+}
+
+function renderMetrics(d){
+  const cards=[
+    ['Ventas de hoy',d.salesToday,d.salesTodayBs],
+    ['Compras de hoy',d.purchasesToday,null],
+    ['Gastos de hoy',d.expensesToday,null],
+    ['Pagos de hoy',d.paymentsToday,null]
+  ];
+  $('metrics').innerHTML=cards.map(x=>`<div class="card metric"><small>${x[0]}</small><strong>${money(x[1])}</strong>${x[2]!=null?`<div class="bs">Bs ${Number(x[2]).toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>`:''}</div>`).join('');
+}
+
+function renderRecent(rows){
+  $('recentRows').innerHTML=rows.length?rows.map(x=>`<tr><td>${escapeHtml(x.date)}</td><td>${escapeHtml(x.type)}</td><td>${escapeHtml(x.product||x.description||x.sku||'—')}</td><td>${money(x.total)}</td><td>${escapeHtml(x.method)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Todavía no hay movimientos registrados.</td></tr>';
+}
+
+function renderInventory(){
+  const q=($('invSearch')?.value||'').toLowerCase();
+  const rows=appData.inventory.filter(p=>[p.sku,p.name,p.category,p.size,p.color].join(' ').toLowerCase().includes(q));
+  $('inventoryRows').innerHTML=rows.length?rows.map(p=>`<tr><td>${escapeHtml(p.sku)}</td><td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.category)}</td><td>${escapeHtml(p.size)}</td><td>${escapeHtml(p.color)}</td><td>${money(p.price)}</td><td>${p.stock}</td><td><span class="pill ${p.status==='OK'?'ok':p.status==='BAJO'?'low':'out'}">${escapeHtml(p.status||'—')}</span></td></tr>`).join(''):'<tr><td colspan="8" class="empty">No se encontraron productos.</td></tr>';
+}
+
+function movementTypeChanged(){
+  const t=$('mType').value;
+  const stockType=t==='Vendí'||t==='Compré';
+  $('qtyField').classList.toggle('hidden',!stockType);
+  $('amountField').classList.toggle('hidden',stockType&&$('mSku').value.trim()!=='');
+  $('descField').classList.toggle('hidden',false);
+}
+
+async function lookupSku(){
+  const sku=$('mSku').value.trim();
+
+  if(!sku){
+    $('productInfo').classList.add('hidden');
+    movementTypeChanged();
+    return;
+  }
+
+  try{
+    const r=await callApi('apiFindProduct',sku);
+
+    if(r.found){
+      const p=r.product;
+      $('productInfo').textContent=`${p.name} · ${p.size} ${p.color} · Stock: ${p.stock} · Precio: ${money(p.price)} · Costo: ${money(p.cost)}`;
+      $('productInfo').classList.remove('hidden');
+      $('mAmount').value='';
+    }else{
+      $('productInfo').textContent='Código no registrado. Puedes registrar el producto antes de vender o comprar.';
+      $('productInfo').classList.remove('hidden');
     }
 
-    async function obtenerCamaras() {
-      camaras = await Html5Qrcode.getCameras();
+    movementTypeChanged();
 
-      if (!camaras.length) {
-        throw new Error("No se encontraron cámaras.");
-      }
+  }catch(e){
+    toast(e.message);
+  }
+}
 
-      const trasera = camaras.findIndex(c =>
-        /back|rear|environment|trasera|posterior/i.test(c.label)
-      );
+$('mSku').addEventListener('change',lookupSku);
 
-      indiceCamara = trasera >= 0 ? trasera : 0;
+$('mSku').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    e.preventDefault();
+    lookupSku();
+  }
+});
+
+async function startScanner(){
+  if(!window.Html5Qrcode){
+    toast('No se cargó el lector de códigos.');
+    return;
+  }
+
+  $('reader').classList.remove('hidden');
+
+  try{
+    activeScanner=new Html5Qrcode('reader');
+
+    const config={fps:10,qrbox:{width:260,height:140},aspectRatio:1.777};
+
+    const onSuccess=async text=>{
+      $('mSku').value=text;
+      await stopScanner();
+      await lookupSku();
+    };
+
+    let cameras=[];
+
+    try{
+      cameras=await Html5Qrcode.getCameras();
+    }catch(cameraError){}
+
+    if(cameras && cameras.length){
+      const rear=cameras.find(c=>/back|rear|environment|trasera|posterior/i.test(c.label))||cameras[cameras.length-1];
+      await activeScanner.start(rear.id,config,onSuccess);
+    }else{
+      await activeScanner.start({facingMode:'environment'},config,onSuccess);
     }
 
-    async function iniciarScanner() {
-      if (activo) return;
+  }catch(e){
+    const detail=e?.message||String(e||'Error desconocido');
+    await stopScanner();
+    toast('No se pudo abrir la cámara: '+detail);
+  }
+}
 
-      try {
-        if (!window.isSecureContext) {
-          throw new Error("La página necesita conexión HTTPS.");
-        }
+async function stopScanner(){
+  if(activeScanner){
+    try{
+      await activeScanner.stop();
+      activeScanner.clear();
+    }catch(e){}
+    activeScanner=null;
+  }
+  $('reader').classList.add('hidden');
+}
 
-        if (!navigator.mediaDevices ||
-            !navigator.mediaDevices.getUserMedia) {
-          throw new Error("Chrome no permite acceder a la cámara.");
-        }
+async function saveMovement(){
+  const data={
+    type:$('mType').value,
+    sku:$('mSku').value.trim(),
+    quantity:$('mQty').value,
+    amount:$('mAmount').value,
+    method:$('mMethod').value,
+    rate:$('mRate').value,
+    reference:$('mReference').value,
+    contact:$('mContact').value,
+    description:$('mDescription').value
+  };
 
-        if (typeof Html5Qrcode === "undefined") {
-          throw new Error("No se pudo cargar la biblioteca del escáner.");
-        }
+  try{
+    const r=await callApi('apiSaveMovement',data);
+    toast(r.message+' Total: '+money(r.total));
+    clearMovement();
+    await loadAll();
+    showPage('home');
+  }catch(e){
+    toast(e.message);
+  }
+}
 
-        mostrarEstado("Solicitando acceso a la cámara...");
+function clearMovement(){
+  $('mSku').value='';
+  $('mQty').value=1;
+  $('mAmount').value='';
+  $('mReference').value='';
+  $('mContact').value='';
+  $('mDescription').value='';
+  $('productInfo').classList.add('hidden');
+  movementTypeChanged();
+}
 
-        if (!camaras.length) {
-          await obtenerCamaras();
-        }
+async function makeSku(){
+  try{
+    $('pSku').value=await callApi('apiNextSku');
+  }catch(e){
+    toast(e.message);
+  }
+}
 
-        if (!scanner) {
-          scanner = new Html5Qrcode("lector");
-        }
+async function saveProduct(){
+  const data={
+    sku:$('pSku').value.trim(),
+    name:$('pName').value.trim(),
+    category:$('pCategory').value,
+    size:$('pSize').value,
+    color:$('pColor').value,
+    cost:$('pCost').value,
+    price:$('pPrice').value,
+    stock:$('pStock').value,
+    minStock:$('pMin').value
+  };
 
-        await scanner.start(
-          { deviceId: { exact: camaras[indiceCamara].id } },
-          {
-            fps: 12,
-            qrbox: { width: 260, height: 130 },
-            aspectRatio: 1.5
-          },
-          codigoLeido,
-          () => {}
-        );
+  try{
+    const r=await callApi('apiSaveProduct',data);
+    toast(r.message);
+    clearProduct();
+    await loadAll();
+    showPage('inventory');
+  }catch(e){
+    toast(e.message);
+  }
+}
 
-        activo = true;
-        mostrarEstado("Cámara activa. Enfoca el código de barras.");
+function clearProduct(){
+  ['pSku','pName','pSize','pColor','pCost','pPrice'].forEach(id=>$(id).value='');
+  $('pStock').value=0;
+  $('pMin').value=1;
+}
 
-      } catch (error) {
-        activo = false;
-        mostrarEstado(
-          "Error: " + (error.message || error.name || error)
-        );
-      }
-    }
+function showRate(rate){
+  const value=Number(rate)||0;
+  $('rateLabel').textContent='1 USDT = Bs '+value.toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2});
+  $('mRate').value=value;
+  if(document.activeElement!==$('cfgRate'))$('cfgRate').value=value;
+}
 
-    async function codigoLeido(codigo) {
-      if (procesando) return;
+async function refreshRate(){
+  try{
+    const d=await callApi('apiBootstrap');
+    showRate(d.rate);
+  }catch(e){}
+}
 
-      procesando = true;
-      codigoElemento.textContent = "Código: " + codigo;
-      mostrarEstado("¡Código detectado! Enviando a Mi Negocio POS...");
-
-      try {
-        await detenerScanner();
-
-        if (window.opener && !window.opener.closed) {
-          window.opener.postMessage({
-            tipo: "MI_NEGOCIO_CODIGO",
-            codigo: codigo
-          }, "*");
-
-          mostrarEstado("Código enviado correctamente.");
-
-          setTimeout(() => window.close(), 700);
-
-        } else {
-          mostrarEstado(
-            "No se encontró la aplicación que abrió el escáner."
-          );
-          procesando = false;
-        }
-
-      } catch (error) {
-        mostrarEstado("No se pudo enviar el código: " + error.message);
-        procesando = false;
-      }
-    }
-
-    async function detenerScanner() {
-      if (scanner && activo) {
-        try {
-          await scanner.stop();
-        } catch (error) {
-          console.log(error);
-        }
-      }
-
-      activo = false;
-    }
-
-    async function cambiarCamara() {
-      try {
-        if (!camaras.length) {
-          await obtenerCamaras();
-        }
-
-        if (camaras.length < 2) {
-          mostrarEstado("Solo se encontró una cámara.");
-          return;
-        }
-
-        const estabaActivo = activo;
-
-        if (estabaActivo) {
-          await detenerScanner();
-        }
-
-        indiceCamara = (indiceCamara + 1) % camaras.length;
-
-        mostrarEstado(
-          "Cámara seleccionada: " + camaras[indiceCamara].label
-        );
-
-        if (estabaActivo) {
-          await iniciarScanner();
-        }
-
-      } catch (error) {
-        mostrarEstado("Error al cambiar cámara: " + error.message);
-      }
-    }
-
-    window.addEventListener("beforeunload", () => {
-      if (scanner && activo) {
-        scanner.stop().catch(() => {});
-      }
+async function saveSettings(){
+  try{
+    const r=await callApi('apiUpdateSettings',{
+      user:$('cfgUser').value,
+      rate:$('cfgRate').value
     });
-  </script>
+    showRate(r.rate);
+    toast('Configuración guardada en Google Sheets.');
+    await loadAll();
+  }catch(e){
+    toast(e.message);
+  }
+}
+
+async function loadInventory(){
+  try{
+    appData.inventory=await callApi('apiGetInventory');
+    renderInventory();
+  }catch(e){
+    toast(e.message);
+  }
+}
+
+async function openSheet(){
+  try{
+    const d=await callApi('apiBootstrap');
+    window.open(d.spreadsheetUrl,'_blank');
+  }catch(e){
+    toast(e.message);
+  }
+}
+
+/* RECEPCIÓN DEL CÓDIGO ENVIADO POR AB SCANNER */
+
+async function recibirCodigoEscaner(){
+  const params=new URLSearchParams(window.location.search);
+  const modo=params.get('ab_mode');
+  const codigo=params.get('ab_sku');
+
+  if(!modo||!codigo)return;
+
+  if(modo==='venta'){
+    showPage('sale');
+    $('mType').value='Vendí';
+    $('mSku').value=codigo;
+    movementTypeChanged();
+
+    await lookupSku();
+
+    toast('Código recibido. Completa los datos de la venta.');
+
+  }else if(modo==='producto'){
+    showPage('product');
+    $('pSku').value=codigo;
+
+    toast('Código recibido. Completa los datos del nuevo producto.');
+  }
+
+  /* Elimina los parámetros para evitar repetir el proceso al actualizar. */
+  try{
+    window.history.replaceState({},document.title,window.location.pathname);
+  }catch(e){}
+}
+
+async function iniciarAplicacion(){
+  await loadAll();
+  await recibirCodigoEscaner();
+}
+
+iniciarAplicacion();
+
+setInterval(refreshRate,45000);
+</script>
 </body>
 </html>
-
