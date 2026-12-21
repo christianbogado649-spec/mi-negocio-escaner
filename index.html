@@ -1,283 +1,202 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AB Scanner - Alejandra Boutique</title>
-
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #101827;
-      color: white;
-      font-family: Arial, sans-serif;
-      text-align: center;
-    }
-
-    .contenedor {
-      max-width: 480px;
-      margin: auto;
-    }
-
-    h2 { margin-top: 15px; }
-
-    p { color: #bdc7d8; }
-
-    #lector {
-      width: 100%;
-      margin: 20px auto;
-      overflow: hidden;
-      border-radius: 14px;
-      background: #202c3e;
-    }
-
-    button, select {
-      width: 100%;
-      padding: 15px;
-      margin: 8px 0;
-      border: 0;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: bold;
-    }
-
-    select {
-      background: #202c3e;
-      color: white;
-      border: 1px solid #475569;
-    }
-
-    #iniciar {
-      background: #16a34a;
-      color: white;
-    }
-
-    #detener {
-      background: #dc2626;
-      color: white;
-    }
-
-    #cambiar {
-      background: #334155;
-      color: white;
-    }
-
-    #estado {
-      margin: 15px 0;
-      padding: 12px;
-      background: #202c3e;
-      border-radius: 10px;
-      overflow-wrap: anywhere;
-    }
-
-    #codigo {
-      color: #4ade80;
-      font-size: 20px;
-      font-weight: bold;
-      overflow-wrap: anywhere;
-    }
-
-    label {
-      display: block;
-      text-align: left;
-      margin-top: 20px;
-      font-weight: bold;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#C2185B">
+<title>AB Scanner - Alejandra Boutique</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root{--ink:#702044;--muted:#A65379;--accent:#C2185B;--a2:#EC4899;--soft:#FFD6E8}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#FFF0F7,#FFE2EF) fixed;color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button{cursor:pointer;font:inherit}
+header{display:flex;align-items:center;gap:13px;padding:20px 18px;background:linear-gradient(120deg,#C2185B,#E83E8C 50%,#F48FB1 80%,#E83E8C);background-size:200% 100%;animation:flow 14s ease-in-out infinite alternate;border-bottom:4px solid #F8BBD0;box-shadow:0 5px 20px rgba(194,24,91,.2)}
+@keyframes flow{to{background-position:100% 0}}
+.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#fff,#FFD6E8);color:var(--accent);display:grid;place-items:center;font-weight:900;border:2px solid #fff;animation:pulse 3.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07) rotate(-3deg)}}
+h1{margin:0;font-size:20px;color:#fff}
+.sub{color:#FFE5F0;font-size:12px}
+main{max-width:480px;margin:0 auto;padding:16px 14px 40px}
+.card{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1.5px solid rgba(255,255,255,.85);border-radius:19px;padding:16px;margin-bottom:13px;box-shadow:0 8px 25px rgba(194,24,91,.12);animation:pop .5s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}}
+label{display:block;font-size:12px;font-weight:850;color:#8F174B;margin-bottom:8px}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:13px 8px;border-radius:14px;border:2px solid #F4B5D0;background:#fff;color:#A51D59;font-weight:800;transition:.25s}
+.seg button.on{background:linear-gradient(135deg,var(--accent),var(--a2));color:#fff;border-color:var(--accent);box-shadow:0 5px 15px rgba(194,24,91,.3);transform:translateY(-2px)}
+.vf{position:relative;border-radius:16px;overflow:hidden;border:3px solid var(--a2);background:#FFF5FA;min-height:150px}
+.vf.live::after{content:"";position:absolute;left:8%;right:8%;top:20%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--a2),transparent);box-shadow:0 0 12px var(--a2);animation:scan 2s ease-in-out infinite alternate;pointer-events:none}
+@keyframes scan{to{top:78%}}
+.estado{margin:12px 0;padding:11px 13px;border-radius:13px;background:#FFE5F0;border:2px solid #F4B5D0;color:#8F174B;font-size:14px;font-weight:700;text-align:center;overflow-wrap:anywhere;transition:.3s}
+.estado.ok{background:#E2F5E8;border-color:#9BD3AB;color:#27683C;animation:pulse .5s}
+.estado.err{background:#FFE5E5;border-color:#F0A8A8;color:#A33F38}
+.primary{width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--a2),var(--accent));color:#fff;font-weight:850;font-size:16px;box-shadow:0 5px 14px rgba(194,24,91,.25);transition:.2s}
+.primary:active{transform:scale(.97)}
+.row{display:flex;gap:8px;margin-top:8px}
+.secondary,.ghost{flex:1;padding:13px 10px;border-radius:13px;font-weight:800;border:2px solid #F2A9C9;color:#A51D59}
+.secondary{background:var(--soft)}
+.ghost{background:#fff}
+.scanrow{display:flex;gap:8px}
+input{flex:1;min-width:0;border:2px solid #F2C3D8;background:rgba(255,245,250,.9);border-radius:12px;padding:12px 13px;color:var(--ink);font:inherit;outline:none}
+input:focus{border-color:#D81B70;box-shadow:0 0 0 4px rgba(236,72,153,.15)}
+.scanrow .secondary{flex:0 0 auto}
+.h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed #F5BBD5;font-size:14px;animation:pop .4s both}
+.h:last-child{border:0}
+.h b{overflow-wrap:anywhere}
+.pill{flex:0 0 auto;border-radius:30px;padding:4px 10px;font-size:11px;font-weight:800;background:#E2F5E8;color:#27683C}
+.pill.no{background:#FFE5E5;color:#A33F38}
+.empty{color:var(--muted);text-align:center;padding:8px}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+</style>
 </head>
-
 <body>
-  <div class="contenedor">
+<header>
+  <div class="logo">AB</div>
+  <div><h1>AB Scanner</h1><div class="sub">♡ Alejandra Boutique ♡</div></div>
+</header>
 
-    <h2>📷 AB Scanner</h2>
-    <p>Escáner de códigos de Alejandra Boutique</p>
-
-    <label for="destino">¿Para qué vas a utilizar el código?</label>
-
-    <select id="destino">
-      <option value="venta">🛒 Venta</option>
-      <option value="producto">📦 Nuevo producto</option>
-    </select>
-
-    <div id="lector"></div>
-
-    <div id="estado">
-      Esperando para iniciar la cámara...
+<main>
+  <div class="card">
+    <label>¿Para qué es el código?</label>
+    <div class="seg">
+      <button id="m-venta" class="on" onclick="setMode('venta')">🛒 Venta</button>
+      <button id="m-producto" onclick="setMode('producto')">📦 Nuevo producto</button>
     </div>
-
-    <div id="codigo"></div>
-
-    <button id="iniciar" onclick="iniciarScanner()">
-      Abrir cámara
-    </button>
-
-    <button id="cambiar" onclick="cambiarCamara()">
-      Cambiar cámara
-    </button>
-
-    <button id="detener" onclick="detenerScanner()">
-      Detener escáner
-    </button>
-
   </div>
 
-  <script>
-    const APP_URL = "https://script.google.com/macros/s/AKfycbzZw19RPIKdExV8KbZIFvd9j7Sf4DgHye9QjnJjCt_RAxW2fMC0rjNDqa-qtCgk43B4/exec";
+  <div class="card">
+    <div class="vf" id="vf"><div id="lector"></div></div>
+    <div class="estado" id="estado">Listo para escanear ♡</div>
+    <button class="primary" onclick="iniciarScanner()">Abrir cámara</button>
+    <div class="row">
+      <button class="secondary" onclick="cambiarCamara()">Cambiar cámara</button>
+      <button class="ghost" onclick="detenerScanner()">Detener</button>
+    </div>
+  </div>
 
-    let scanner = null;
-    let camaras = [];
-    let indiceCamara = 0;
-    let activo = false;
-    let procesando = false;
+  <div class="card">
+    <label>¿No lee? Escribe el código</label>
+    <div class="scanrow">
+      <input id="manual" inputmode="numeric" placeholder="Código de barras">
+      <button class="secondary" onclick="enviarManual()">Enviar</button>
+    </div>
+  </div>
 
-    const estado = document.getElementById("estado");
-    const codigoElemento = document.getElementById("codigo");
+  <div class="card">
+    <label>Últimos enviados</label>
+    <div id="hist"><div class="empty">Aún no has enviado códigos.</div></div>
+  </div>
+</main>
 
-    function mostrarEstado(mensaje) {
-      estado.textContent = mensaje;
-    }
+<script>
+const APP_URL = "https://script.google.com/macros/s/AKfycbzZw19RPIKdExV8KbZIFvd9j7Sf4DgHye9QjnJjCt_RAxW2fMC0rjNDqa-qtCgk43B4/exec";
 
-    async function obtenerCamaras() {
-      camaras = await Html5Qrcode.getCameras();
+let modo = 'venta', scanner = null, camaras = [], indice = 0, activo = false, ultimo = '', ultimoT = 0, hist = [], AC;
+const $ = id => document.getElementById(id);
 
-      if (!camaras.length) {
-        throw new Error("No se encontraron cámaras.");
-      }
+function estado(msg, tipo) { const e = $('estado'); e.textContent = msg; e.className = 'estado' + (tipo ? ' ' + tipo : ''); }
 
-      const trasera = camaras.findIndex(c =>
-        /back|rear|environment|trasera|posterior/i.test(c.label)
-      );
+function setMode(m) {
+  modo = m;
+  $('m-venta').classList.toggle('on', m === 'venta');
+  $('m-producto').classList.toggle('on', m === 'producto');
+}
 
-      indiceCamara = trasera >= 0 ? trasera : 0;
-    }
-
-    async function iniciarScanner() {
-      if (activo || procesando) return;
-
-      try {
-        if (!window.isSecureContext) {
-          throw new Error("La página necesita conexión HTTPS.");
-        }
-
-        if (!navigator.mediaDevices ||
-            !navigator.mediaDevices.getUserMedia) {
-          throw new Error("El navegador no permite acceder a la cámara.");
-        }
-
-        if (typeof Html5Qrcode === "undefined") {
-          throw new Error("No se pudo cargar la biblioteca.");
-        }
-
-        mostrarEstado("Solicitando acceso a la cámara...");
-
-        if (!camaras.length) {
-          await obtenerCamaras();
-        }
-
-        if (!scanner) {
-          scanner = new Html5Qrcode("lector");
-        }
-
-        await scanner.start(
-          { deviceId: { exact: camaras[indiceCamara].id } },
-          {
-            fps: 12,
-            qrbox: { width: 260, height: 130 },
-            aspectRatio: 1.5
-          },
-          codigoLeido,
-          () => {}
-        );
-
-        activo = true;
-        mostrarEstado("Cámara activa. Enfoca el código de barras.");
-
-      } catch (error) {
-        activo = false;
-        mostrarEstado("Error: " + (error.message || error));
-      }
-    }
-
-    async function codigoLeido(codigo) {
-      if (procesando) return;
-
-      procesando = true;
-
-      codigoElemento.textContent = "Código: " + codigo;
-      mostrarEstado("Código detectado. Abriendo Alejandra Boutique...");
-
-      try {
-        await detenerScanner();
-
-        const destino = document.getElementById("destino").value;
-
-        const parametros = new URLSearchParams({
-          ab_mode: destino,
-          ab_sku: codigo
-        });
-
-        window.location.href =
-          APP_URL + "?" + parametros.toString();
-
-      } catch (error) {
-        mostrarEstado("Error al enviar: " + error.message);
-        procesando = false;
-      }
-    }
-
-    async function detenerScanner() {
-      if (scanner && activo) {
-        try {
-          await scanner.stop();
-        } catch (error) {
-          console.log(error);
-        }
-      }
-
-      activo = false;
-    }
-
-    async function cambiarCamara() {
-      try {
-        if (!camaras.length) {
-          await obtenerCamaras();
-        }
-
-        if (camaras.length < 2) {
-          mostrarEstado("Solo se encontró una cámara.");
-          return;
-        }
-
-        const estabaActivo = activo;
-
-        if (estabaActivo) {
-          await detenerScanner();
-        }
-
-        indiceCamara = (indiceCamara + 1) % camaras.length;
-
-        mostrarEstado("Cámara seleccionada: " +
-          camaras[indiceCamara].label);
-
-        if (estabaActivo) {
-          await iniciarScanner();
-        }
-
-      } catch (error) {
-        mostrarEstado("Error: " + error.message);
-      }
-    }
-
-    window.addEventListener("beforeunload", () => {
-      if (scanner && activo) {
-        scanner.stop().catch(() => {});
-      }
+function beep(ok = true) {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime;
+    (ok ? [1318.5, 1760] : [440, 311]).forEach((f, i) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t + i * .1); g.gain.exponentialRampToValueAtTime(.18, t + i * .1 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + i * .1 + .3);
+      o.connect(g); g.connect(AC.destination); o.start(t + i * .1); o.stop(t + i * .1 + .35);
     });
-  </script>
+  } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate(ok ? 80 : [60, 40, 60]);
+}
+
+/* Envía el código a la app web (Apps Script) */
+function enviar(m, sku) {
+  return new Promise((res, rej) => {
+    const cb = 'abcb' + Date.now(), sc = document.createElement('script');
+    const fin = () => { clearTimeout(to); delete window[cb]; sc.remove(); };
+    const to = setTimeout(() => { fin(); rej(new Error('La app no respondió')); }, 12000);
+    window[cb] = r => { fin(); r && r.ok ? res() : rej(new Error('La app no aceptó el código')); };
+    sc.onerror = () => { fin(); rej(new Error('No se pudo conectar con la app')); };
+    sc.src = APP_URL + '?action=scan&mode=' + m + '&sku=' + encodeURIComponent(sku) + '&callback=' + cb;
+    document.body.appendChild(sc);
+  });
+}
+
+function pintarHist() {
+  $('hist').innerHTML = hist.length ? hist.map(h =>
+    `<div class="h"><div><b>${h.sku.replace(/[<>&]/g, '')}</b><div style="font-size:12px;color:var(--muted)">${h.m === 'venta' ? '🛒 Venta' : '📦 Nuevo producto'} · ${h.t}</div></div><span class="pill ${h.ok ? '' : 'no'}">${h.ok ? '✓ Enviado' : 'Falló'}</span></div>`).join('')
+    : '<div class="empty">Aún no has enviado códigos.</div>';
+}
+
+async function procesar(sku) {
+  sku = String(sku).trim();
+  if (!sku) return;
+  const ahora = Date.now();
+  if (sku === ultimo && ahora - ultimoT < 3500) return;   // evita repetir el mismo código
+  ultimo = sku; ultimoT = ahora;
+  estado('Enviando ' + sku + '...');
+  let ok = true;
+  try { await enviar(modo, sku); } catch (e) { ok = false; estado('Error: ' + e.message, 'err'); }
+  beep(ok);
+  if (ok) estado('✓ Enviado a la app: ' + sku, 'ok');
+  hist.unshift({sku, ok, m: modo, t: new Date().toLocaleTimeString('es-VE', {hour:'2-digit', minute:'2-digit'})});
+  hist = hist.slice(0, 6); pintarHist();
+}
+
+function enviarManual() {
+  const v = $('manual').value;
+  if (!v.trim()) { estado('Escribe un código primero.', 'err'); return; }
+  ultimo = ''; procesar(v); $('manual').value = '';
+}
+$('manual').addEventListener('keydown', e => { if (e.key === 'Enter') enviarManual(); });
+
+async function obtenerCamaras() {
+  camaras = await Html5Qrcode.getCameras();
+  if (!camaras.length) throw new Error('No se encontraron cámaras.');
+  const t = camaras.findIndex(c => /back|rear|environment|trasera|posterior/i.test(c.label));
+  indice = t >= 0 ? t : 0;
+}
+
+async function iniciarScanner() {
+  if (activo) return;
+  try {
+    if (!window.isSecureContext) throw new Error('La página necesita conexión HTTPS.');
+    if (typeof Html5Qrcode === 'undefined') throw new Error('No se pudo cargar el lector.');
+    estado('Solicitando acceso a la cámara...');
+    if (!camaras.length) await obtenerCamaras();
+    if (!scanner) scanner = new Html5Qrcode('lector');
+    await scanner.start({deviceId: {exact: camaras[indice].id}}, {fps: 12, qrbox: {width: 260, height: 130}, aspectRatio: 1.5}, procesar, () => {});
+    activo = true; $('vf').classList.add('live');
+    estado('Cámara activa. Enfoca el código de barras ♡');
+  } catch (e) { activo = false; estado('Error: ' + (e.message || e), 'err'); }
+}
+
+async function detenerScanner() {
+  if (scanner && activo) { try { await scanner.stop(); } catch (e) {} }
+  activo = false; $('vf').classList.remove('live');
+  estado('Escáner detenido.');
+}
+
+async function cambiarCamara() {
+  try {
+    if (!camaras.length) await obtenerCamaras();
+    if (camaras.length < 2) { estado('Solo se encontró una cámara.'); return; }
+    const estaba = activo;
+    if (estaba) await detenerScanner();
+    indice = (indice + 1) % camaras.length;
+    estado('Cámara: ' + camaras[indice].label);
+    if (estaba) await iniciarScanner();
+  } catch (e) { estado('Error: ' + e.message, 'err'); }
+}
+
+addEventListener('beforeunload', () => { if (scanner && activo) scanner.stop().catch(() => {}); });
+</script>
 </body>
 </html>
