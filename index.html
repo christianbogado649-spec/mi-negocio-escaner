@@ -24,7 +24,7 @@ label{display:block;font-size:12px;font-weight:850;color:#8F174B;margin-bottom:8
 .seg{display:flex;gap:8px}
 .seg button{flex:1;padding:13px 8px;border-radius:14px;border:2px solid #F4B5D0;background:#fff;color:#A51D59;font-weight:800;transition:.25s}
 .seg button.on{background:linear-gradient(135deg,var(--accent),var(--a2));color:#fff;border-color:var(--accent);box-shadow:0 5px 15px rgba(194,24,91,.3);transform:translateY(-2px)}
-.vf{position:relative;border-radius:16px;overflow:hidden;border:3px solid var(--a2);background:#FFF5FA;min-height:150px}
+.vf{position:relative;border-radius:16px;overflow:hidden;border:3px solid var(--a2);background:#FFF5FA;min-height:150px;max-width:240px;margin:0 auto}
 .vf.live::after{content:"";position:absolute;left:8%;right:8%;top:20%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--a2),transparent);box-shadow:0 0 12px var(--a2);animation:scan 2s ease-in-out infinite alternate;pointer-events:none}
 @keyframes scan{to{top:78%}}
 .estado{margin:12px 0;padding:11px 13px;border-radius:13px;background:#FFE5F0;border:2px solid #F4B5D0;color:#8F174B;font-size:14px;font-weight:700;text-align:center;overflow-wrap:anywhere;transition:.3s}
@@ -54,7 +54,7 @@ input:focus{border-color:#D81B70;box-shadow:0 0 0 4px rgba(236,72,153,.15)}
   <div class="logo">AB</div>
   <div><h1>AB Scanner</h1><div class="sub">♡ Alejandra Boutique ♡</div></div>
 </header>
-
+ 
 <main>
   <div class="card">
     <label>¿Para qué es el código?</label>
@@ -63,7 +63,7 @@ input:focus{border-color:#D81B70;box-shadow:0 0 0 4px rgba(236,72,153,.15)}
       <button id="m-producto" onclick="setMode('producto')">📦 Nuevo producto</button>
     </div>
   </div>
-
+ 
   <div class="card">
     <div class="vf" id="vf"><div id="lector"></div></div>
     <div class="estado" id="estado">Listo para escanear ♡</div>
@@ -73,7 +73,7 @@ input:focus{border-color:#D81B70;box-shadow:0 0 0 4px rgba(236,72,153,.15)}
       <button class="ghost" onclick="detenerScanner()">Detener</button>
     </div>
   </div>
-
+ 
   <div class="card">
     <label>¿No lee? Escribe el código</label>
     <div class="scanrow">
@@ -81,27 +81,34 @@ input:focus{border-color:#D81B70;box-shadow:0 0 0 4px rgba(236,72,153,.15)}
       <button class="secondary" onclick="enviarManual()">Enviar</button>
     </div>
   </div>
-
+ 
   <div class="card">
     <label>Últimos enviados</label>
     <div id="hist"><div class="empty">Aún no has enviado códigos.</div></div>
   </div>
+ 
+  <div class="card">
+    <label>📋 Inventario</label>
+    <button class="primary" id="invBtn" onclick="cargarInventario()">Ver inventario</button>
+    <div class="scanrow" style="margin:8px 0"><input id="invBuscar" placeholder="Buscar producto o código" oninput="pintarInventario()"></div>
+    <div id="invLista" style="max-height:360px;overflow:auto"></div>
+  </div>
 </main>
-
+ 
 <script>
 const APP_URL = "https://script.google.com/macros/s/AKfycbwmx2qAa_hBwxTWol-5nekKQFcMPNrQa3RFaP6W3A3yEbadHiJ8diD28qbPtNZOaB4y/exec";
-
+ 
 let modo = 'venta', scanner = null, camaras = [], indice = 0, activo = false, ultimo = '', ultimoT = 0, hist = [], AC;
 const $ = id => document.getElementById(id);
-
+ 
 function estado(msg, tipo) { const e = $('estado'); e.textContent = msg; e.className = 'estado' + (tipo ? ' ' + tipo : ''); }
-
+ 
 function setMode(m) {
   modo = m;
   $('m-venta').classList.toggle('on', m === 'venta');
   $('m-producto').classList.toggle('on', m === 'producto');
 }
-
+ 
 function beep(ok = true) {
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
@@ -115,7 +122,7 @@ function beep(ok = true) {
   } catch (e) {}
   if (navigator.vibrate) navigator.vibrate(ok ? 80 : [60, 40, 60]);
 }
-
+ 
 /* Envía el código a la app web (Apps Script) */
 function enviar(m, sku) {
   return new Promise((res, rej) => {
@@ -128,13 +135,13 @@ function enviar(m, sku) {
     document.body.appendChild(sc);
   });
 }
-
+ 
 function pintarHist() {
   $('hist').innerHTML = hist.length ? hist.map(h =>
     `<div class="h"><div><b>${h.sku.replace(/[<>&]/g, '')}</b><div style="font-size:12px;color:var(--muted)">${h.m === 'venta' ? '🛒 Venta' : '📦 Nuevo producto'} · ${h.t}</div></div><span class="pill ${h.ok ? '' : 'no'}">${h.ok ? '✓ Enviado' : 'Falló'}</span></div>`).join('')
     : '<div class="empty">Aún no has enviado códigos.</div>';
 }
-
+ 
 async function procesar(sku) {
   sku = String(sku).trim();
   if (!sku) return;
@@ -149,21 +156,21 @@ async function procesar(sku) {
   hist.unshift({sku, ok, m: modo, t: new Date().toLocaleTimeString('es-VE', {hour:'2-digit', minute:'2-digit'})});
   hist = hist.slice(0, 6); pintarHist();
 }
-
+ 
 function enviarManual() {
   const v = $('manual').value;
   if (!v.trim()) { estado('Escribe un código primero.', 'err'); return; }
   ultimo = ''; procesar(v); $('manual').value = '';
 }
 $('manual').addEventListener('keydown', e => { if (e.key === 'Enter') enviarManual(); });
-
+ 
 async function obtenerCamaras() {
   camaras = await Html5Qrcode.getCameras();
   if (!camaras.length) throw new Error('No se encontraron cámaras.');
   const t = camaras.findIndex(c => /back|rear|environment|trasera|posterior/i.test(c.label));
   indice = t >= 0 ? t : 0;
 }
-
+ 
 async function iniciarScanner() {
   if (activo) return;
   try {
@@ -172,18 +179,18 @@ async function iniciarScanner() {
     estado('Solicitando acceso a la cámara...');
     if (!camaras.length) await obtenerCamaras();
     if (!scanner) scanner = new Html5Qrcode('lector');
-    await scanner.start({deviceId: {exact: camaras[indice].id}}, {fps: 12, qrbox: {width: 260, height: 130}, aspectRatio: 1.5}, procesar, () => {});
+    await scanner.start({deviceId: {exact: camaras[indice].id}}, {fps: 12, qrbox: (w, h) => ({width: Math.floor(w * 0.85), height: Math.floor(Math.min(h * 0.4, 110))}), aspectRatio: 1.5}, procesar, () => {});
     activo = true; $('vf').classList.add('live');
     estado('Cámara activa. Enfoca el código de barras ♡');
   } catch (e) { activo = false; estado('Error: ' + (e.message || e), 'err'); }
 }
-
+ 
 async function detenerScanner() {
   if (scanner && activo) { try { await scanner.stop(); } catch (e) {} }
   activo = false; $('vf').classList.remove('live');
   estado('Escáner detenido.');
 }
-
+ 
 async function cambiarCamara() {
   try {
     if (!camaras.length) await obtenerCamaras();
@@ -195,8 +202,36 @@ async function cambiarCamara() {
     if (estaba) await iniciarScanner();
   } catch (e) { estado('Error: ' + e.message, 'err'); }
 }
-
+ 
+/* Inventario */
+let productos = [];
+const limpio = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const aviso = t => $('invLista').innerHTML = `<div class="empty">${t}</div>`;
+ 
+function pintarInventario() {
+  if (!productos.length) return;
+  const q = $('invBuscar').value.trim().toLowerCase();
+  const l = productos.filter(p => `${p.name} ${p.color} ${p.size} ${p.sku}`.toLowerCase().includes(q));
+  if (!l.length) return aviso('No se encontraron productos.');
+  $('invLista').innerHTML = l.map(p => `<div class="h"><div><b>${limpio(p.name || 'Sin nombre')}</b>
+    <div style="font-size:12px;color:var(--muted)">${limpio([p.size, p.color].filter(Boolean).join(' · '))} · $${Number(p.price || 0).toFixed(2)}<br>${limpio(p.sku)}</div></div>
+    <span class="pill ${p.status === 'OK' ? '' : 'no'}">${limpio(p.stock)} und.</span></div>`).join('');
+}
+ 
+function cargarInventario() {
+  aviso('Cargando...');
+  const cb = 'inv' + Date.now(), sc = document.createElement('script');
+  const fin = () => { clearTimeout(to); delete window[cb]; sc.remove(); };
+  const falla = () => { fin(); aviso('No se pudo cargar. Revisa Código.gs y publica una nueva versión.'); };
+  const to = setTimeout(falla, 15000);
+  window[cb] = d => { fin(); productos = d; if (d.length) pintarInventario(); else aviso('El inventario está vacío.'); };
+  sc.onerror = falla;
+  sc.src = APP_URL + '?action=inventario&callback=' + cb;
+  document.body.appendChild(sc);
+}
+ 
 addEventListener('beforeunload', () => { if (scanner && activo) scanner.stop().catch(() => {}); });
 </script>
 </body>
 </html>
+ 
